@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="using:ChatApp.ViewModels"
+             xmlns:models="using:ChatApp.Models"
+             x:Class="ChatApp.Views.ChatPage"
+             x:DataType="vm:ChatViewModel"
+             Title="{Binding SelectedChat.Title}">
+
+    <Grid RowDefinitions="*, Auto" Padding="8" RowSpacing="4">
+
+        <CollectionView
+        Grid.Row="0"
+        ItemsSource="{Binding Messages}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Message">
+                    <Frame Padding="10"
+                           Margin="5"
+                           BackgroundColor="Transparent"
+                           HasShadow="False"
+                           BorderColor="LightGray">
+
+                        <Frame.Triggers>
+                            <DataTrigger TargetType="Frame"
+                                         Binding="{Binding IsMine}"
+                                         Value="True">
+                                <Setter Property="HorizontalOptions"
+                                        Value="End"/>
+                            </DataTrigger>
+
+                            <DataTrigger TargetType="Frame"
+                                         Binding="{Binding IsMine}"
+                                         Value="False">
+                                <Setter Property="HorizontalOptions"
+                                        Value="Start"/>
+                            </DataTrigger>
+                        </Frame.Triggers>
+                        <Label Text="{Binding Text}" TextColor="Wheat" BackgroundColor="Transparent" />
+
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*, Auto" ColumnSpacing="4">
+            <Entry Grid.Column="0" Placeholder="Message"
+               Text="{Binding MessageText}" />
+
+            <Button Grid.Column="1" HorizontalOptions="End"
+                Text="➤"
+                Command="{Binding SendMessageCommand}" />
+        </Grid>
+
+    </Grid>
+</ContentPage>

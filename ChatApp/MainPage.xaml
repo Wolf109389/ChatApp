@@ -1,0 +1,91 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="using:ChatApp.ViewModels"
+             xmlns:models="using:ChatApp.Models"
+             x:Class="ChatApp.MainPage"
+             Title="My chats">
+
+    <Grid Padding="0, 0">
+        <CollectionView
+                Grid.Column="0" Grid.Row="0"
+                x:Name="ChatsColectionView"
+                ItemsSource="{Binding Chats}"
+                SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Chat">
+                    <Grid Padding="16, 12" ColumnDefinitions="Auto, *, Auto" RowDefinitions="Auto, Auto, 1">
+                        
+                        <BoxView Grid.Row="2" Grid.ColumnSpan="3" 
+                             HeightRequest="1" 
+                             BackgroundColor="#2F2F2F" 
+                             Margin="60,0,0,0"/>
+
+                        <Border Grid.Column="0" Grid.RowSpan="2" WidthRequest="52" HeightRequest="52" 
+                                StrokeShape="RoundRectangle 25" Margin="0,0,12,0" StrokeThickness="0" >
+                            <Image Source="{Binding AvatarURL}" Aspect="AspectFill" VerticalOptions="Center"/>
+                        </Border>
+
+                        <Label Grid.Column="1" Grid.Row="0" Text="{Binding Title}" 
+                               FontAttributes="Bold" FontSize="16" TextColor="{AppThemeBinding Light=Black, Dark=White}"/>
+
+                        <Label Grid.Column="1" Grid.Row="1" Text="{Binding LastMessageText}" 
+                               TextColor="DarkGray" LineBreakMode="NoWrap" FontSize="14" Margin="0,2,0,0"/>
+
+                        <Label Grid.Column="2" Grid.Row="0" Text="{Binding DisplayTime}" 
+                               TextColor="DarkGray" FontSize="12" HorizontalOptions="End"/>
+                        
+                        <Button
+                                Command="{Binding BindingContext.OpenChatCommand, Source={x:Reference ChatsColectionView}}"
+                                CommandParameter="{Binding .}"
+                                VerticalOptions="Fill" HorizontalOptions="Fill"
+                                Grid.ColumnSpan="3" Grid.RowSpan="2" Opacity="0" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+    
+        </CollectionView>
+        <BoxView Color="Black"  
+                 Opacity="0.4"
+                 IsVisible="{Binding IsCreateChatPopupVisible}"/>
+
+        <Border IsVisible="{Binding IsCreateChatPopupVisible}"
+                StrokeThickness="0"
+                BackgroundColor="#2B2B2B"
+                Padding="16"
+                WidthRequest="280"
+                HeightRequest="180"
+                HorizontalOptions="Center"
+                VerticalOptions="Center">
+
+            <VerticalStackLayout Spacing="16">
+
+                <Label Text="Create new chat"
+                       FontSize="20"
+                       HorizontalOptions="Center"/>
+
+                <Entry Placeholder="Chat name"
+                       Text="{Binding NewChatName}"/>
+
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="16">
+
+                    <Button Text="Cancel"
+                            Command="{Binding CancelCreateChatCommand}"/>
+
+                    <Button Text="Create"
+                            Command="{Binding CreateChatCommand}"/>
+
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <Button Grid.Row="2" Grid.Column="0" Text="New Chat"
+                Command="{Binding OpenModalWindowCreateChatCommand}" HorizontalOptions="End" 
+                VerticalOptions="End" Margin="8,16" IsEnabled="{Binding IsCreateChatPopupVisible, Converter={StaticResource InverseBoolConverter}}"/>
+
+        <Button Grid.Row="2" Grid.Column="0" Text="Show Database"
+                Command="{Binding ShowPathDatabaseCommand}" HorizontalOptions="Start" 
+                VerticalOptions="End" Margin="8,16" IsEnabled="{Binding IsCreateChatPopupVisible, Converter={StaticResource InverseBoolConverter}}"/>
+    </Grid>
+
+</ContentPage>
