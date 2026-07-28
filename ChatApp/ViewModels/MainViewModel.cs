@@ -4,6 +4,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Linq;
+using Microsoft.Maui.ApplicationModel;
 
 namespace ChatApp.ViewModels
 {
@@ -18,6 +20,27 @@ namespace ChatApp.ViewModels
             _chatService = chatService;
 
             _ = LoadChatsAsync();
+
+            _chatService.MessageSent += (chatId, message) =>
+            {
+                MainThread.BeginInvokeOnMainThread(() => OnMessageSent(chatId, message));
+            };
+        }
+
+        private void OnMessageSent(int chatId, Message message)
+        {
+            var chat = Chats.FirstOrDefault(c => c.Id == chatId);
+            if (chat == null)
+                return;
+
+            chat.LastMessage = message;
+            chat.Time = message.SendTime;
+
+            var index = Chats.IndexOf(chat);
+            if (index > 0)
+            {
+                Chats.Move(index, 0);
+            }
         }
 
         public async Task LoadChatsAsync()

@@ -1,11 +1,14 @@
 ﻿using ChatApp.Models;
 using ChatApp.Data;
+using System.Diagnostics;
 
 namespace ChatApp.Services
 {
     public class ChatService
     {
         AppDatabase _database;
+
+        public event Action<int, Message>? MessageSent;
 
         public ChatService(AppDatabase database)
         {
@@ -57,6 +60,15 @@ namespace ChatApp.Services
             {
                 chat.Time = message.SendTime;
                 await _database.Database.UpdateAsync(chat);
+            }
+
+            try
+            {
+                MessageSent?.Invoke(message.ChatId, message);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
             }
         }
 
